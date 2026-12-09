@@ -32,7 +32,11 @@ const parser = new XMLParser({
   textNodeName: '#text',
   trimValues: true,
   parseTagValue: false,
-  processEntities: true,
+  processEntities: {
+    enabled: true,
+    maxTotalExpansions: 50_000,
+    maxExpandedLength: 2_000_000,
+  },
   htmlEntities: true,
 });
 
@@ -105,11 +109,16 @@ function cleanTitle(raw, sourceName) {
   return title.trim();
 }
 
+function hasChinese(text) {
+  return /[\u3400-\u9fff]/.test(String(text || ''));
+}
+
 function excerpt(raw, maxLength = 170) {
   let text = String(raw || '').trim();
   if (!text) return '';
 
   text = text.replace(/^>\s*/, '');
+  text = text.replace(/^[\s。，、；：！？,.;:!?]+/, '');
   text = text.replace(/文章代表作者个人观点\s*(?:\.{3}|…)?/g, '');
   if (/下载少数派客户端|关注少数派公众号|解锁全新阅读体验/.test(text) && text.length < 160) {
     text = '';
@@ -361,7 +370,7 @@ function parseFeed(xml, feed) {
 
     const title = cleanTitle(textOf(raw.title), feed.name);
     const url = canonicalizeUrl(extractLink(raw, feed.url), feed.url);
-    if (!title || !url) continue;
+    if (!title || !url || !hasChinese(title)) continue;
 
     const summarySource =
       textOf(raw['content:encoded']) ||
@@ -397,6 +406,7 @@ async function main() {
   const requestDelay = Number(config.requestDelayMs) || 1_200;
   const maxDeletionChecks = Number(config.maxDeletionChecks) || 10;
   const cutoff = NOW.getTime() - windowDays * DAY;
+  const configuredIds = new Set(config.feeds.map((feed) => feed.id));
 
   let store = { items: [] };
   try {
@@ -561,10 +571,11 @@ async function main() {
     console.log(`[check] 验证 ${deletionCandidates.length} 条疑似失效链接，发现 ${deleted} 条已删除`);
   }
 
-  /* 清理：按发布 / 首次发现 / 最近更新的最晚时间保留 7 天 */
+  /* 清理：移除已下线信息源、非中文条目，并按发布 / 首次发现 / 最近更新时间保留 7 天 */
   let items = [...byId.values()];
   const beforePrune = items.length;
   items = items.filter((item) => {
+    if (!configuredIds.has(item.sourceId) || !hasChinese(item.title)) return false;
     if (item.deleted) {
       return Date.parse(item.deletedAt || item.missingSince || item.firstSeenAt) >= cutoff;
     }

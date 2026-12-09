@@ -16,8 +16,8 @@
   --accent-soft: #f1ddd7;
   --cat-tech: #2c5449;
   --cat-business: #8f3323;
-  --cat-world: #334c63;
-  --cat-science: #6b5424;
+  --cat-society: #334c63;
+  --cat-health: #4f5a2a;
   --cat-culture: #5f3f58;
   --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
   --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -42,8 +42,8 @@
     --accent-soft: #38211c;
     --cat-tech: #82b6a3;
     --cat-business: #d99887;
-    --cat-world: #8fafc9;
-    --cat-science: #c9b37b;
+    --cat-society: #8fafc9;
+    --cat-health: #b5c48a;
     --cat-culture: #bb97b2;
   }
 }
@@ -635,12 +635,12 @@ input {
   --cat-color: var(--cat-business);
 }
 
-.story.cat-world {
-  --cat-color: var(--cat-world);
+.story.cat-society {
+  --cat-color: var(--cat-society);
 }
 
-.story.cat-science {
-  --cat-color: var(--cat-science);
+.story.cat-health {
+  --cat-color: var(--cat-health);
 }
 
 .story.cat-culture {

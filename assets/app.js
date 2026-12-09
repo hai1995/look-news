@@ -4,12 +4,12 @@
   const DATA_ENDPOINT = 'data/news.json';
   const READ_KEY = 'chenhun.read.v1';
   const MAX_READ_ENTRIES = 3000;
-  const CATEGORIES = ['全部', '科技', '商业', '世界', '科学', '文化'];
+  const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化'];
   const CATEGORY_CLASS = {
     科技: 'tech',
     商业: 'business',
-    世界: 'world',
-    科学: 'science',
+    社会: 'society',
+    健康: 'health',
     文化: 'culture',
   };
 

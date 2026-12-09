@@ -23,16 +23,10 @@
       "url": "https://www.solidot.org/index.rss"
     },
     {
-      "id": "ars",
-      "name": "Ars Technica",
+      "id": "ithome",
+      "name": "IT之家",
       "category": "科技",
-      "url": "https://feeds.arstechnica.com/arstechnica/index"
-    },
-    {
-      "id": "verge",
-      "name": "The Verge",
-      "category": "科技",
-      "url": "https://www.theverge.com/rss/index.xml"
+      "url": "https://www.ithome.com/rss/"
     },
     {
       "id": "jiemian",
@@ -47,52 +41,34 @@
       "url": "https://www.tmtpost.com/rss.xml"
     },
     {
-      "id": "cnbc",
-      "name": "CNBC",
+      "id": "cn_finance",
+      "name": "中新财经",
       "category": "商业",
-      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+      "url": "https://www.chinanews.com.cn/rss/finance.xml"
     },
     {
-      "id": "npr",
-      "name": "NPR",
-      "category": "世界",
-      "url": "https://feeds.npr.org/1001/rss.xml"
+      "id": "cn_society",
+      "name": "中新社会",
+      "category": "社会",
+      "url": "https://www.chinanews.com.cn/rss/society.xml"
     },
     {
-      "id": "france24",
-      "name": "France 24",
-      "category": "世界",
-      "url": "https://www.france24.com/en/rss"
+      "id": "cn_health",
+      "name": "中新健康",
+      "category": "健康",
+      "url": "https://www.chinanews.com.cn/rss/health.xml"
     },
     {
-      "id": "quanta",
-      "name": "Quanta",
-      "category": "科学",
-      "url": "https://www.quantamagazine.org/feed/"
-    },
-    {
-      "id": "science",
-      "name": "Science",
-      "category": "科学",
-      "url": "https://www.science.org/rss/news_current.xml"
-    },
-    {
-      "id": "marginalian",
-      "name": "The Marginalian",
+      "id": "cn_culture",
+      "name": "中新文化",
       "category": "文化",
-      "url": "https://www.themarginalian.org/feed/"
+      "url": "https://www.chinanews.com.cn/rss/culture.xml"
     },
     {
-      "id": "aeon",
-      "name": "Aeon",
+      "id": "gcores",
+      "name": "机核",
       "category": "文化",
-      "url": "https://aeon.co/feed.rss"
-    },
-    {
-      "id": "colossal",
-      "name": "Colossal",
-      "category": "文化",
-      "url": "https://www.thisiscolossal.com/feed/"
+      "url": "https://www.gcores.com/rss"
     }
   ]
 }
