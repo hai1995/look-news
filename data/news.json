@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T06:09:14.383Z",
+  "generatedAt": "2026-12-09T06:17:47.219Z",
   "windowDays": 7,
   "counts": {
-    "total": 275,
+    "total": 276,
     "added": 1,
     "updated": 0,
     "deleted": 0,
@@ -107,6 +107,24 @@
     }
   ],
   "items": [
+    {
+      "id": "738c640061b3",
+      "title": "微软张祺：AI原生组织不是给流程提速，而是把Agent写进组织架构",
+      "summary": "四年前的11月，ChatGPT悄然上线。当时很少有人意识到，一个聊天框会以怎样的速度撬动整个人类社会的知识生产方式。四年过去，AI从“能聊天”走到“能干活”，从回答问题走到替人执行长达数小时的任务，技术迭代的速度已经快到连身在其中的人都坦言“不敢再写预测”。",
+      "url": "https://www.tmtpost.com/8234007.html",
+      "source": "钛媒体",
+      "sourceId": "tmtpost",
+      "category": "商业",
+      "publishedAt": "2026-12-09T06:09:26.000Z",
+      "firstSeenAt": "2026-12-09T06:17:47.219Z",
+      "missingSince": null,
+      "updatedAt": null,
+      "contentHash": "5e8be940f6fa899c",
+      "revisions": 0,
+      "deleted": false,
+      "deletedAt": null,
+      "lastCheckedAt": null
+    },
     {
       "id": "6a41da00341f",
       "title": "Jamie Dimon, David Solomon to attend White House AI security meeting",
@@ -1581,7 +1599,7 @@
       "deleted": false,
       "deletedAt": null,
       "lastCheckedAt": null,
-      "missingSince": null
+      "missingSince": "2026-12-09T06:17:47.219Z"
     },
     {
       "id": "f0483e83e4e5",
