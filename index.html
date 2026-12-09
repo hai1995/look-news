@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>晨昏线 · 24 小时新闻简报</title>
+  <meta name="description" content="从公开 RSS 信息源中拾取过去七天值得读的科技、商业、世界、科学与文化报道。每两小时更新，安静、克制、无广告。">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="晨昏线 · 24 小时新闻简报">
+  <meta property="og:description" content="过去七天，值得读的报道。每两小时更新一次。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23f4f1ea'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='18'%20fill='%231b1a17'/%3E%3Cpath%20d='M32%2014a18%2018%200%200%201%200%2036z'%20fill='%239e3b2a'/%3E%3Cline%20x1='10'%20y1='32'%20x2='54'%20y2='32'%20stroke='%23f4f1ea'%20stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#feed">跳到正文</a>
+
+  <header class="masthead wrap">
+    <div class="utility">
+      <span>CHENHUN LINE · 24H NEWS BRIEF</span>
+      <span>自动更新 <i class="utility-dot" aria-hidden="true"></i> 每 2 小时</span>
+    </div>
+
+    <div class="brand-row">
+      <h1 class="logotype">晨昏线</h1>
+      <div class="brand-side">
+        <p class="brand-date" id="today">—</p>
+        <p class="brand-note">从公开 RSS 里拾取过去七天值得读的报道。<br>不追逐流量，只把信息放回它该有的位置。</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="wrap toolbar-inner">
+      <nav class="tabs" id="tabs" aria-label="栏目筛选"></nav>
+      <div class="tools">
+        <label class="search" for="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M13 13l4 4"></path></svg>
+          <input id="search" type="search" placeholder="搜索标题、摘要或来源" autocomplete="off" spellcheck="false" aria-label="搜索新闻">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <button class="tool-btn" id="unread-toggle" type="button" aria-pressed="false">
+          只看未读 <span id="unread-count">0</span>
+        </button>
+        <button class="icon-btn" id="refresh" type="button" aria-label="刷新简报" title="刷新简报">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.2A6.2 6.2 0 1 0 16.2 12"></path><path d="M16.5 3.8v4.6h-4.6"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap main" id="main">
+    <div class="ledger" aria-live="polite">
+      <span id="ledger-left">正在整理今日简报…</span>
+      <span id="ledger-right"></span>
+    </div>
+
+    <div class="skeleton-grid" id="skeleton" aria-hidden="true">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+
+    <div id="feed"></div>
+
+    <section class="state" id="empty" hidden>
+      <p class="state-kicker" id="empty-kicker">NOTHING HERE</p>
+      <h2 class="state-title" id="empty-title">这一页暂时空着</h2>
+      <p class="state-text" id="empty-text">换一个栏目，或清除筛选条件再试试。</p>
+      <button class="tool-btn state-action" id="empty-action" type="button">清除筛选</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <p class="footer-logo">晨昏线</p>
+          <p class="footer-tag">把一天折成几页，安静地读完。</p>
+        </div>
+        <div class="footer-col">
+          <h3>关于数据</h3>
+          <p>只读取公开 RSS/Atom 中的标题、摘要与原文链接，不抓取正文，不绕过任何访问限制。内容版权归原作者与发布媒体所有。</p>
+        </div>
+        <div class="footer-col">
+          <h3>采集原则</h3>
+          <p>遵循 robots.txt 与 Crawl-delay，每两小时采集一次并错开整点。自动保留最近七天，检查原文更新与失效，过时内容会被清理。</p>
+        </div>
+        <div class="footer-col">
+          <h3>关于本站</h3>
+          <p>静态托管于 GitHub Pages，无账号、无广告、无追踪。已读记录只保存在当前浏览器的 localStorage 里。</p>
+          <p class="footer-link"><a href="https://github.com/hai1995/look-news" target="_blank" rel="noopener noreferrer">查看本站源码</a></p>
+        </div>
+      </div>
+
+      <div class="footer-base">
+        <span>© <span id="year">2026</span> 晨昏线 · CHENHUN LINE</span>
+        <span class="footer-meta"><span id="next-run">下一次更新约 —</span><a href="#top" class="back-top">回到顶部 ↑</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <div class="noscript">本站需要启用 JavaScript 才能读取新闻数据。</div>
+  </noscript>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

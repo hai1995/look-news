@@ -1,0 +1,17 @@
+{
+  "name": "chenhun-news",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A quiet, 24/7 automated news reader powered by GitHub Pages and Actions.",
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "serve": "python3 -m http.server 4173"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

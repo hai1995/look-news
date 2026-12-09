@@ -1,0 +1,98 @@
+{
+  "windowDays": 7,
+  "maxItems": 600,
+  "requestDelayMs": 1200,
+  "maxDeletionChecks": 10,
+  "feeds": [
+    {
+      "id": "ifanr",
+      "name": "爱范儿",
+      "category": "科技",
+      "url": "https://www.ifanr.com/feed"
+    },
+    {
+      "id": "sspai",
+      "name": "少数派",
+      "category": "科技",
+      "url": "https://sspai.com/feed"
+    },
+    {
+      "id": "solidot",
+      "name": "Solidot",
+      "category": "科技",
+      "url": "https://www.solidot.org/index.rss"
+    },
+    {
+      "id": "ars",
+      "name": "Ars Technica",
+      "category": "科技",
+      "url": "https://feeds.arstechnica.com/arstechnica/index"
+    },
+    {
+      "id": "verge",
+      "name": "The Verge",
+      "category": "科技",
+      "url": "https://www.theverge.com/rss/index.xml"
+    },
+    {
+      "id": "jiemian",
+      "name": "界面新闻",
+      "category": "商业",
+      "url": "https://a.jiemian.com/index.php?m=article&a=rss"
+    },
+    {
+      "id": "tmtpost",
+      "name": "钛媒体",
+      "category": "商业",
+      "url": "https://www.tmtpost.com/rss.xml"
+    },
+    {
+      "id": "cnbc",
+      "name": "CNBC",
+      "category": "商业",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+    },
+    {
+      "id": "npr",
+      "name": "NPR",
+      "category": "世界",
+      "url": "https://feeds.npr.org/1001/rss.xml"
+    },
+    {
+      "id": "france24",
+      "name": "France 24",
+      "category": "世界",
+      "url": "https://www.france24.com/en/rss"
+    },
+    {
+      "id": "quanta",
+      "name": "Quanta",
+      "category": "科学",
+      "url": "https://www.quantamagazine.org/feed/"
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "category": "科学",
+      "url": "https://www.science.org/rss/news_current.xml"
+    },
+    {
+      "id": "marginalian",
+      "name": "The Marginalian",
+      "category": "文化",
+      "url": "https://www.themarginalian.org/feed/"
+    },
+    {
+      "id": "aeon",
+      "name": "Aeon",
+      "category": "文化",
+      "url": "https://aeon.co/feed.rss"
+    },
+    {
+      "id": "colossal",
+      "name": "Colossal",
+      "category": "文化",
+      "url": "https://www.thisiscolossal.com/feed/"
+    }
+  ]
+}

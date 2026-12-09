@@ -1,0 +1,92 @@
+name: 新闻同步与发布
+
+on:
+  schedule:
+    # 每 2 小时一次，固定在 :17，避开整点高峰（UTC，对应北京时间同为偶数整点后的 :17）
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'config/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/**'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: chenhun-news-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 配置 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 更新代码
+        run: git checkout -B main origin/main
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 采集、检测与清理
+        env:
+          TZ: Asia/Shanghai
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: node scripts/collect.mjs
+
+      - name: 提交数据变更
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          git config user.name "chenhun-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news.json
+          if git diff --cached --quiet; then
+            echo "本次没有数据变化"
+          else
+            git commit -m "chore(data): 自动更新 $(date +'%Y-%m-%d %H:%M')"
+            git push origin main || (git pull --rebase origin main && git push origin main)
+          fi
+
+      - name: 准备发布目录
+        run: |
+          rm -rf .site
+          mkdir -p .site/data
+          cp index.html .site/
+          cp -r assets .site/
+          cp data/news.json .site/data/news.json
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 上传站点
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .site
+
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
