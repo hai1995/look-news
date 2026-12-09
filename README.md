@@ -21,9 +21,9 @@
 
 | 栏目 | 信息源 |
 | --- | --- |
-| 科技 | 爱范儿、少数派、Solidot、IT之家 |
+| 科技 | 爱范儿、少数派、Solidot、IT之家、雷锋网、极客公园 |
 | 商业 | 界面新闻、钛媒体、中新财经 |
-| 社会 | 中新社会 |
+| 社会 | 中新社会、中新教育、中新体育 |
 | 健康 | 中新健康 |
 | 文化 | 中新文化、机核 |
 
@@ -125,8 +125,8 @@ npm run serve       # 需要 Python 3；默认 http://localhost:4173
   "schemaVersion": 1,
   "generatedAt": "2026-12-09T06:28:38.494Z",
   "windowDays": 7,
-  "counts": { "total": 343, "added": 220, "updated": 9, "deleted": 0, "pruned": 153 },
-  "feeds": { "total": 11, "ok": 11, "failed": [] },
+  "counts": { "total": 447, "added": 104, "updated": 9, "deleted": 0, "pruned": 0 },
+  "feeds": { "total": 15, "ok": 15, "failed": [] },
   "sources": [],
   "items": []
 }

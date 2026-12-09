@@ -241,7 +241,6 @@ input {
   letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.18s var(--ease), background-color 0.18s var(--ease);
 }
 
 .tab span {
