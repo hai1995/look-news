@@ -326,10 +326,19 @@
     status.textContent = read ? '已读' : '未读';
     foot.append(status);
 
+    if (!read) {
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'story-dismiss';
+      dismiss.textContent = '弃读';
+      dismiss.title = '标记为已读，从待读里舍弃';
+      dismiss.setAttribute('aria-label', `弃读：${item.title}`);
+      foot.append(dismiss);
+    }
+
     link.append(top, title);
     if (summaryText) link.append(summary);
-    link.append(foot);
-    article.append(link);
+    article.append(link, foot);
     return article;
   }
 
@@ -455,8 +464,17 @@
       if (status) status.textContent = '已读';
       const badge = card.querySelector('.badge-updated');
       if (badge) badge.remove();
+      const dismiss = card.querySelector('.story-dismiss');
+      if (dismiss) dismiss.remove();
     }
     renderLedger();
+  }
+
+  function discardItem(id) {
+    const item = state.itemsById.get(id);
+    if (!item || isRead(item)) return;
+    markRead(id);
+    toast('已弃读');
   }
 
   /* ---------- 加载 ---------- */
@@ -556,6 +574,13 @@
   dom.refresh.addEventListener('click', () => loadData({ manual: true }));
 
   dom.feed.addEventListener('click', (event) => {
+    const dismiss = event.target.closest('.story-dismiss');
+    if (dismiss) {
+      const article = dismiss.closest('.story');
+      if (article?.dataset.id) discardItem(article.dataset.id);
+      return;
+    }
+
     const link = event.target.closest('a.story-link');
     if (!link) return;
     const article = link.closest('.story');
