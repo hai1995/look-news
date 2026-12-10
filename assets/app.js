@@ -3,6 +3,7 @@
 
   const DATA_ENDPOINT = 'data/news.json';
   const READ_KEY = 'chenhun.read.v1';
+  const SETTINGS_KEY = 'chenhun.settings.v1';
   const MAX_READ_ENTRIES = 3000;
   const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化'];
   const CATEGORY_CLASS = {
@@ -29,6 +30,15 @@
     emptyTitle: document.getElementById('empty-title'),
     emptyText: document.getElementById('empty-text'),
     emptyAction: document.getElementById('empty-action'),
+    settings: document.getElementById('settings'),
+    settingsDialog: document.getElementById('settings-dialog'),
+    settingsClose: document.getElementById('settings-close'),
+    reader: document.getElementById('reader'),
+    readerSource: document.getElementById('reader-source'),
+    readerTitle: document.getElementById('reader-title'),
+    readerExternal: document.getElementById('reader-external'),
+    readerFrame: document.getElementById('reader-frame'),
+    readerClose: document.getElementById('reader-close'),
     nextRun: document.getElementById('next-run'),
     toast: document.getElementById('toast'),
     year: document.getElementById('year'),
@@ -40,6 +50,7 @@
     query: '',
     unreadOnly: false,
     read: loadRead(),
+    settings: loadSettings(),
     itemsById: new Map(),
     loading: false,
     lastLoaded: 0,
@@ -81,6 +92,53 @@
   function isRead(item) {
     const record = readRecord(item);
     return Boolean(record && item.contentHash && record.h === item.contentHash);
+  }
+
+  /* ---------- 阅读设置 ---------- */
+
+  function loadSettings() {
+    const systemDark = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const fallback = {
+      readingMode: 'iframe',
+      theme: systemDark ? 'dark' : 'light',
+    };
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      return {
+        readingMode: parsed.readingMode === 'tab' ? 'tab' : 'iframe',
+        theme: parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : fallback.theme,
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+    } catch {
+      /* 隐私模式下写入失败时静默降级 */
+    }
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = state.settings.theme;
+    const color = state.settings.theme === 'dark' ? '#161513' : '#f4f1ea';
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.setAttribute('content', color);
+      meta.removeAttribute('media');
+    }
+  }
+
+  function syncSettingsUI() {
+    if (!dom.settingsDialog) return;
+    for (const input of dom.settingsDialog.querySelectorAll('input[name="reading-mode"]')) {
+      input.checked = input.value === state.settings.readingMode;
+    }
+    for (const input of dom.settingsDialog.querySelectorAll('input[name="theme"]')) {
+      input.checked = input.value === state.settings.theme;
+    }
   }
 
   /* ---------- 时间格式 ---------- */
@@ -477,6 +535,35 @@
     toast('已弃读');
   }
 
+  /* ---------- 站内阅读窗 ---------- */
+
+  function openReader(id) {
+    const item = state.itemsById.get(id);
+    if (!item) return;
+    const url = safeUrl(item.url);
+    if (url === '#') {
+      toast('这条内容的原文链接不可用');
+      return;
+    }
+
+    dom.readerSource.textContent = item.source || '未知来源';
+    dom.readerTitle.textContent = item.title;
+    dom.readerFrame.title = item.title;
+    dom.readerExternal.href = url;
+    dom.readerFrame.src = url;
+    if (!dom.reader.open) dom.reader.showModal();
+  }
+
+  function closeReader() {
+    if (dom.reader.open) dom.reader.close();
+  }
+
+  function closeOnBackdrop(dialog) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
   /* ---------- 加载 ---------- */
 
   function setLoading(loading) {
@@ -573,6 +660,32 @@
 
   dom.refresh.addEventListener('click', () => loadData({ manual: true }));
 
+  dom.settings.addEventListener('click', () => {
+    syncSettingsUI();
+    if (!dom.settingsDialog.open) dom.settingsDialog.showModal();
+  });
+
+  dom.settingsClose.addEventListener('click', () => dom.settingsDialog.close());
+
+  dom.settingsDialog.addEventListener('change', (event) => {
+    const input = event.target.closest('input');
+    if (!input) return;
+    if (input.name === 'reading-mode') {
+      state.settings.readingMode = input.value === 'tab' ? 'tab' : 'iframe';
+    } else if (input.name === 'theme') {
+      state.settings.theme = input.value === 'dark' ? 'dark' : 'light';
+      applyTheme();
+    }
+    saveSettings();
+  });
+
+  dom.readerClose.addEventListener('click', closeReader);
+  dom.reader.addEventListener('close', () => {
+    dom.readerFrame.src = 'about:blank';
+  });
+  closeOnBackdrop(dom.reader);
+  closeOnBackdrop(dom.settingsDialog);
+
   dom.feed.addEventListener('click', (event) => {
     const dismiss = event.target.closest('.story-dismiss');
     if (dismiss) {
@@ -584,7 +697,16 @@
     const link = event.target.closest('a.story-link');
     if (!link) return;
     const article = link.closest('.story');
-    if (article?.dataset.id) markRead(article.dataset.id);
+    const id = article?.dataset.id;
+    if (!id) return;
+
+    markRead(id);
+
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (state.settings.readingMode === 'iframe') {
+      event.preventDefault();
+      openReader(id);
+    }
   });
 
   dom.feed.addEventListener('auxclick', (event) => {
@@ -596,6 +718,8 @@
   });
 
   document.addEventListener('keydown', (event) => {
+    if (document.querySelector('dialog[open]')) return;
+
     const target = event.target;
     const typing = target && (
       target.tagName === 'INPUT' ||
@@ -643,5 +767,7 @@
   setInterval(renderNextRun, 60_000);
 
   pruneRead();
+  applyTheme();
+  syncSettingsUI();
   loadData();
 })();
