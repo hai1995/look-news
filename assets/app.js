@@ -6,6 +6,8 @@
   const SETTINGS_KEY = 'chenhun.settings.v1';
   const MAX_READ_ENTRIES = 3000;
   const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化'];
+  const FORCE_TAB_SOURCES = new Set(['ithome']);
+  const FORCE_TAB_HOSTS = ['ithome.com'];
   const CATEGORY_CLASS = {
     科技: 'tech',
     商业: 'business',
@@ -249,6 +251,18 @@
       return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : '#';
     } catch {
       return '#';
+    }
+  }
+
+  /* 部分站点会在 iframe 内做顶层跳转（framebusting），统一改为新标签页打开 */
+  function shouldOpenInTab(item) {
+    if (!item) return false;
+    if (FORCE_TAB_SOURCES.has(item.sourceId)) return true;
+    try {
+      const host = new URL(item.url).hostname.toLowerCase();
+      return FORCE_TAB_HOSTS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+    } catch {
+      return false;
     }
   }
 
@@ -703,7 +717,8 @@
     markRead(id);
 
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    if (state.settings.readingMode === 'iframe') {
+    const item = state.itemsById.get(id);
+    if (state.settings.readingMode === 'iframe' && !shouldOpenInTab(item)) {
       event.preventDefault();
       openReader(id);
     }
