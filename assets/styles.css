@@ -19,6 +19,7 @@
   --cat-society: #334c63;
   --cat-health: #4f5a2a;
   --cat-culture: #5f3f58;
+  --cat-hot: #8a5a12;
   --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
   --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
@@ -45,6 +46,7 @@
     --cat-society: #8fafc9;
     --cat-health: #b5c48a;
     --cat-culture: #bb97b2;
+    --cat-hot: #d6ac6e;
   }
 }
 
@@ -65,6 +67,7 @@
   --cat-society: #8fafc9;
   --cat-health: #b5c48a;
   --cat-culture: #bb97b2;
+  --cat-hot: #d6ac6e;
   color-scheme: dark;
 }
 
@@ -693,6 +696,9 @@ input {
 
 .story.cat-culture {
   --cat-color: var(--cat-culture);
+}
+.story.cat-hot {
+  --cat-color: var(--cat-hot);
 }
 
 /* ---------- 加载与空状态 ---------- */

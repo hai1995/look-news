@@ -93,6 +93,27 @@
       "name": "机核",
       "category": "文化",
       "url": "https://www.gcores.com/rss"
+    },
+    {
+      "id": "weibo_hot",
+      "name": "微博热搜",
+      "category": "热搜",
+      "useFetchTime": true,
+      "url": "https://rsshub.ktachibana.party/weibo/search/hot"
+    },
+    {
+      "id": "baidu_hot",
+      "name": "百度热搜",
+      "category": "热搜",
+      "useFetchTime": true,
+      "url": "https://rsshub.ktachibana.party/baidu/top"
+    },
+    {
+      "id": "sina_news",
+      "name": "新浪新闻",
+      "category": "社会",
+      "type": "json",
+      "url": "https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2509&k=&num=30&page=1"
     }
   ]
 }

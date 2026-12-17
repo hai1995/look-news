@@ -151,7 +151,12 @@ function excerpt(raw, maxLength = 170) {
 }
 
 function parseDate(value) {
-  if (!value) return null;
+  if (value == null || value === '') return null;
+  if (typeof value === 'number') {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.getTime() > NOW.getTime() ? new Date(NOW.getTime()) : date;
+  }
   let text = String(value).trim();
   let date = new Date(text);
   if (Number.isNaN(date.getTime())) {
@@ -387,9 +392,33 @@ function parseFeed(xml, feed) {
       .replace(/^我们会不定期挑选Matrix最优质的文章[^。]*。/, '')
       .trim();
     const summary = excerpt(summaryText);
-    const date = parseDate(textOf(raw.pubDate) || textOf(raw.published) || textOf(raw.updated) || textOf(raw['dc:date']));
+    const parsedDate = parseDate(textOf(raw.pubDate) || textOf(raw.published) || textOf(raw.updated) || textOf(raw['dc:date']));
+    const date = parsedDate || (feed.useFetchTime ? new Date(NOW.getTime()) : null);
 
-    items.push({ title, url, summary, date });
+    items.push({ title, url, summary, date, assumedDate: !parsedDate });
+  }
+
+  return items;
+}
+
+function parseJsonFeed(payload, feed) {
+  const list = payload?.result?.data;
+  if (!Array.isArray(list)) throw new Error('INVALID_FEED');
+
+  const items = [];
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue;
+
+    const title = cleanTitle(raw.title || raw.stitle || '', feed.name);
+    const url = canonicalizeUrl(raw.url || raw.wapurl || '', feed.url);
+    if (!title || !url || !hasChinese(title)) continue;
+
+    const summary = excerpt(cleanHtml(raw.intro || raw.summary || raw.wapsummary || ''));
+    const seconds = Number(raw.ctime || raw.mtime);
+    const parsedDate = Number.isFinite(seconds) && seconds > 0 ? parseDate(seconds * 1000) : null;
+    const date = parsedDate || (feed.useFetchTime ? new Date(NOW.getTime()) : null);
+
+    items.push({ title, url, summary, date, assumedDate: !parsedDate });
   }
 
   return items;
@@ -437,7 +466,9 @@ async function main() {
           {
             headers: {
               'user-agent': USER_AGENT,
-              accept: 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5',
+              accept: feed.type === 'json'
+                ? 'application/json, */*;q=0.5'
+                : 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5',
             },
           },
           15_000,
@@ -451,7 +482,19 @@ async function main() {
           if (xml.length > 5_000_000) {
             result = { ok: false, error: '响应体过大，已跳过', count: 0 };
           } else {
-            const parsed = parseFeed(xml, feed).filter((entry) => entry.date && entry.date.getTime() >= cutoff);
+            let parsed;
+            if (feed.type === 'json') {
+              let payload;
+              try {
+                payload = JSON.parse(xml);
+              } catch {
+                throw new Error('INVALID_FEED');
+              }
+              parsed = parseJsonFeed(payload, feed);
+            } else {
+              parsed = parseFeed(xml, feed);
+            }
+            parsed = parsed.filter((entry) => entry.date && entry.date.getTime() >= cutoff);
             for (const entry of parsed) {
               const id = sha1(entry.url, 12);
               const contentHash = sha1(`${entry.title}\n${entry.summary}`, 16);
@@ -486,7 +529,7 @@ async function main() {
                 previous.source = feed.name;
                 previous.sourceId = feed.id;
                 previous.category = feed.category;
-                previous.publishedAt = publishedAt;
+                if (!entry.assumedDate) previous.publishedAt = publishedAt;
                 previous.missingSince = null;
                 previous.deleted = false;
                 if ('lastSeenAt' in previous) delete previous.lastSeenAt;
@@ -508,7 +551,9 @@ async function main() {
       const known = error?.message === 'INVALID_FEED';
       result = {
         ok: false,
-        error: known ? '返回内容不是有效的 RSS/Atom' : error.name === 'AbortError' ? '请求超时' : '网络异常',
+        error: known
+          ? (feed.type === 'json' ? '返回内容不是有效的 JSON 数据' : '返回内容不是有效的 RSS/Atom')
+          : error.name === 'AbortError' ? '请求超时' : '网络异常',
         count: 0,
       };
     }
