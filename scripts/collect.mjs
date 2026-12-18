@@ -440,16 +440,6 @@ const JSON_PARSERS = {
       date: Number(raw.ctime || raw.mtime) * 1000,
     }));
   },
-  baiduBoard(payload, feed) {
-    const list = payload?.data?.cards?.[0]?.content?.[0]?.content;
-    if (!Array.isArray(list)) throw new Error('INVALID_FEED');
-    return buildJsonEntries(list, feed, (raw) => ({
-      title: raw.title || raw.word,
-      url: raw.url,
-      summary: Array.isArray(raw.desc) ? raw.desc.join(' · ') : raw.desc,
-      date: null,
-    }));
-  },
   bilibiliHot(payload, feed) {
     const list = payload?.list;
     if (!Array.isArray(list)) throw new Error('INVALID_FEED');
@@ -464,20 +454,30 @@ const JSON_PARSERS = {
       };
     });
   },
-  maoyanHot(payload, feed) {
-    const list = payload?.movieList;
+  douyinHot(payload, feed) {
+    if (payload?.status_code !== 0) throw new Error('INVALID_FEED');
+    const list = payload?.word_list;
     if (!Array.isArray(list)) throw new Error('INVALID_FEED');
     return buildJsonEntries(list, feed, (raw) => {
-      const details = [];
-      if (raw.star) details.push(`主演：${raw.star}`);
-      if (raw.rt) details.push(`${raw.rt} 上映`);
+      const keyword = raw.word;
+      if (!keyword) return null;
       return {
-        title: raw.nm,
-        url: raw.id ? `https://www.maoyan.com/films/${raw.id}` : '',
-        summary: details.join(' · '),
+        title: keyword,
+        url: `https://www.douyin.com/search/${encodeURIComponent(keyword)}`,
+        summary: '',
         date: null,
       };
     });
+  },
+  toutiaoHot(payload, feed) {
+    const list = payload?.data;
+    if (!Array.isArray(list)) throw new Error('INVALID_FEED');
+    return buildJsonEntries(list, feed, (raw) => ({
+      title: raw.Title,
+      url: raw.Url,
+      summary: '',
+      date: null,
+    }));
   },
 };
 

@@ -7,7 +7,7 @@
   const MAX_READ_ENTRIES = 3000;
   const RENDER_BATCH = 60;
   const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化', '热搜', '娱乐'];
-  const FORCE_TAB_SOURCES = new Set(['ithome', 'weibo_hot', 'baidu_hot', 'bilibili_hot', 'baidu_movie', 'baidu_tv', 'maoyan_hot']);
+  const FORCE_TAB_SOURCES = new Set(['ithome', 'weibo_hot', 'baidu_hot', 'bilibili_hot', 'douyin_hot', 'toutiao_hot']);
   const FORCE_TAB_HOSTS = ['ithome.com'];
   const CATEGORY_CLASS = {
     科技: 'tech',

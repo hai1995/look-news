@@ -135,31 +135,40 @@
       "url": "https://s.search.bilibili.com/main/hotword"
     },
     {
-      "id": "baidu_movie",
-      "name": "百度电影榜",
-      "category": "娱乐",
+      "id": "douyin_hot",
+      "name": "抖音热搜",
+      "category": "热搜",
       "type": "json",
-      "parser": "baiduBoard",
+      "parser": "douyinHot",
       "useFetchTime": true,
-      "url": "https://top.baidu.com/api/board?platform=wise&tab=movie"
+      "url": "https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/"
     },
     {
-      "id": "baidu_tv",
-      "name": "百度电视剧榜",
-      "category": "娱乐",
+      "id": "toutiao_hot",
+      "name": "今日头条热榜",
+      "category": "热搜",
       "type": "json",
-      "parser": "baiduBoard",
+      "parser": "toutiaoHot",
       "useFetchTime": true,
-      "url": "https://top.baidu.com/api/board?platform=wise&tab=teleplay"
+      "url": "https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc"
     },
     {
-      "id": "maoyan_hot",
-      "name": "猫眼热映",
-      "category": "娱乐",
-      "type": "json",
-      "parser": "maoyanHot",
-      "useFetchTime": true,
-      "url": "https://m.maoyan.com/ajax/movieOnInfoList?token="
+      "id": "thepaper",
+      "name": "澎湃新闻",
+      "category": "社会",
+      "url": "https://plink.anyfeeder.com/thepaper"
+    },
+    {
+      "id": "huxiu",
+      "name": "虎嗅",
+      "category": "商业",
+      "url": "https://plink.anyfeeder.com/huxiu"
+    },
+    {
+      "id": "zhihu_daily",
+      "name": "知乎日报",
+      "category": "文化",
+      "url": "https://plink.anyfeeder.com/zhihu/daily"
     }
   ]
 }
