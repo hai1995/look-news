@@ -208,18 +208,23 @@
 
   function computeNextRun() {
     const now = new Date();
-    let target = new Date(Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate(),
-      now.getUTCHours(),
-      12,
-      0,
-      0,
-    ));
-    if (target.getTime() <= now.getTime()) target = new Date(target.getTime() + 3_600_000);
-    if (target.getUTCHours() % 2 !== 0) target = new Date(target.getTime() + 3_600_000);
-    return target;
+    const candidate = new Date(now.getTime());
+    candidate.setSeconds(0, 0);
+    candidate.setMinutes(candidate.getMinutes() + 1);
+
+    for (let step = 0; step < 48 * 60; step += 1) {
+      const day = candidate.getDay();
+      const hour = candidate.getHours();
+      const minute = candidate.getMinutes();
+      const workday = day >= 1 && day <= 5;
+      const workTime = workday && hour >= 9 && hour < 18;
+      const baseSlot = hour % 2 === 0 && minute === 12;
+      const workSlot = workTime && (minute === 12 || minute === 42);
+      if (baseSlot || workSlot) return candidate;
+      candidate.setMinutes(candidate.getMinutes() + 1);
+    }
+
+    return new Date(now.getTime() + 2 * 3_600_000);
   }
 
   function renderNextRun() {

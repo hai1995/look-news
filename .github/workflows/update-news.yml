@@ -2,9 +2,13 @@ name: 新闻同步与发布
 
 on:
   schedule:
-    # 每 2 小时触发一次，基础时间为 :12，再由流程内随机延迟 0–15 分钟
-    # 实际采集落在 :12–:27，避开整点高峰（UTC，对应北京时间同为偶数整点后）
+    # 北京时间（UTC+8）：
+    # - 2 小时基础档：每天偶数小时的 :12（UTC 同为偶数小时）
+    # - 工作时间补充档：工作日 09:00–18:00 的 :42 与奇数小时 :12
+    # 具体是否执行由 scripts/should-run.mjs 结合中国节假日与调休判断
     - cron: '12 */2 * * *'
+    - cron: '42 1-9 * * *'
+    - cron: '12 1,3,5,7,9 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -27,7 +31,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  decide:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - name: 检出脚本
+        uses: actions/checkout@v4
+      - name: 判断是否在更新时段
+        id: gate
+        env:
+          TZ: Asia/Shanghai
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_SCHEDULE: ${{ github.event.schedule }}
+        run: node scripts/should-run.mjs
+
   sync-and-deploy:
+    needs: decide
+    if: needs.decide.outputs.run == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -53,7 +74,7 @@ jobs:
       - name: 随机延迟（避开整点与固定分钟高峰）
         if: github.event_name == 'schedule'
         run: |
-          delay=$((RANDOM % 901))
+          delay=$((RANDOM % 481))
           echo "本次随机延迟 ${delay} 秒"
           sleep "$delay"
 
