@@ -1,6 +1,10 @@
 {
   "windowDays": 7,
   "maxItems": 600,
+  "categoryMaxItems": {
+    "热搜": 600,
+    "娱乐": 600
+  },
   "requestDelayMs": 1200,
   "maxDeletionChecks": 10,
   "feeds": [

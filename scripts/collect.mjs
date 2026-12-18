@@ -699,7 +699,23 @@ async function main() {
     const dateB = Date.parse(b.publishedAt || b.firstSeenAt);
     return dateB - dateA;
   });
-  if (items.length > maxItems) items = items.slice(0, maxItems);
+
+  /* 限额：categoryMaxItems 中的栏目各自独立限量，其余栏目共用 maxItems */
+  const categoryLimits = new Map();
+  for (const [category, limit] of Object.entries(config.categoryMaxItems || {})) {
+    const value = Number(limit);
+    if (Number.isFinite(value) && value > 0) categoryLimits.set(category, value);
+  }
+  const usedPerGroup = new Map();
+  items = items.filter((item) => {
+    const grouped = categoryLimits.has(item.category);
+    const group = grouped ? item.category : '__default__';
+    const limit = grouped ? categoryLimits.get(item.category) : maxItems;
+    const used = usedPerGroup.get(group) || 0;
+    if (used >= limit) return false;
+    usedPerGroup.set(group, used + 1);
+    return true;
+  });
 
   const okFeeds = feedStatus.filter((feed) => feed.ok).length;
   const payload = {
