@@ -2,8 +2,9 @@ name: 新闻同步与发布
 
 on:
   schedule:
-    # 每 2 小时一次，固定在 :17，避开整点高峰（UTC，对应北京时间同为偶数整点后的 :17）
-    - cron: '17 */2 * * *'
+    # 每 2 小时触发一次，基础时间为 :12，再由流程内随机延迟 0–15 分钟
+    # 实际采集落在 :12–:27，避开整点高峰（UTC，对应北京时间同为偶数整点后）
+    - cron: '12 */2 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -48,6 +49,13 @@ jobs:
 
       - name: 安装依赖
         run: npm ci
+
+      - name: 随机延迟（避开整点与固定分钟高峰）
+        if: github.event_name == 'schedule'
+        run: |
+          delay=$((RANDOM % 901))
+          echo "本次随机延迟 ${delay} 秒"
+          sleep "$delay"
 
       - name: 采集、检测与清理
         env:

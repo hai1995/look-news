@@ -213,7 +213,7 @@
       now.getUTCMonth(),
       now.getUTCDate(),
       now.getUTCHours(),
-      17,
+      12,
       0,
       0,
     ));
