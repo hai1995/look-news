@@ -119,7 +119,8 @@ npm run serve       # 需要 Python 3；默认 http://localhost:4173
 
 - `id` 用于标识信息源，保持稳定；修改 `id` 会视为新源，旧条目会在清理阶段被移除。
 - 默认按 RSS/Atom 解析；`type: "json"` 表示 JSON 数据源，需用 `parser` 指定解析器（`sina`、`bilibiliHot`、`baiduBoard`、`maoyanHot`）。
-- `maxItems` 是所有未单独配置栏目的合计上限；`categoryMaxItems` 可为指定栏目设置独立上限，例如热搜、娱乐各 600 条，总量最高 1800 条。
+- `maxItems` 是所有未单独配置栏目的合计上限；`categoryMaxItems` 可为指定栏目设置独立上限，当前各栏目各 600 条，总量最高 4200 条。
+- 页面采用分批渲染，首屏仅渲染前 60 条，点击「加载更多」再继续追加，避免数据量增大后卡顿。
 - 没有发布时间的榜单类信息源可设置 `useFetchTime: true`，以首次抓取时间作为发布时间。
 - `category` 需要与前端栏目一致。新增栏目时，同时修改 [app.js](assets/app.js) 中的 `CATEGORIES` 与 [styles.css](assets/styles.css) 中的 `--cat-*` 配色。
 - 移除某个源后无需手动改数据：下一轮采集会把它从 `data/news.json` 中清理掉。

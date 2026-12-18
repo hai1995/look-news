@@ -5,6 +5,7 @@
   const READ_KEY = 'chenhun.read.v1';
   const SETTINGS_KEY = 'chenhun.settings.v1';
   const MAX_READ_ENTRIES = 3000;
+  const RENDER_BATCH = 60;
   const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化', '热搜', '娱乐'];
   const FORCE_TAB_SOURCES = new Set(['ithome', 'weibo_hot', 'baidu_hot', 'bilibili_hot', 'baidu_movie', 'baidu_tv', 'maoyan_hot']);
   const FORCE_TAB_HOSTS = ['ithome.com'];
@@ -58,6 +59,7 @@
     itemsById: new Map(),
     loading: false,
     lastLoaded: 0,
+    displayLimit: RENDER_BATCH,
     toastTimer: null,
     searchTimer: null,
   };
@@ -466,7 +468,13 @@
 
     const fragment = document.createDocumentFragment();
     let index = 0;
+    let shown = 0;
     for (const group of groups.values()) {
+      if (shown >= state.displayLimit) break;
+
+      const visibleGroupItems = group.items.slice(0, state.displayLimit - shown);
+      shown += visibleGroupItems.length;
+
       const section = document.createElement('section');
       section.className = 'day';
 
@@ -484,13 +492,24 @@
 
       const grid = document.createElement('div');
       grid.className = 'grid';
-      for (const item of group.items) {
+      for (const item of visibleGroupItems) {
         grid.append(createCard(item, index));
         index += 1;
       }
 
       section.append(head, grid);
       fragment.append(section);
+    }
+
+    if (shown < items.length) {
+      const wrap = document.createElement('div');
+      wrap.className = 'load-more-wrap';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tool-btn load-more';
+      button.textContent = `加载更多（还有 ${items.length - shown} 条）`;
+      wrap.append(button);
+      fragment.append(wrap);
     }
 
     dom.feed.append(fragment);
@@ -507,6 +526,7 @@
     state.category = '全部';
     state.query = '';
     state.unreadOnly = false;
+    state.displayLimit = RENDER_BATCH;
     dom.search.value = '';
     dom.unreadToggle.setAttribute('aria-pressed', 'false');
     setActiveTab();
@@ -606,6 +626,7 @@
       state.data = data;
       state.itemsById = new Map(data.items.filter((item) => item?.id).map((item) => [item.id, item]));
       state.lastLoaded = Date.now();
+      state.displayLimit = RENDER_BATCH;
 
       if (state.category !== '全部' && !data.items.some((item) => item.category === state.category)) {
         state.category = '全部';
@@ -653,6 +674,7 @@
     const button = event.target.closest('.tab');
     if (!button) return;
     state.category = button.dataset.cat || '全部';
+    state.displayLimit = RENDER_BATCH;
     setActiveTab();
     renderLedger();
     renderFeed();
@@ -662,6 +684,7 @@
     clearTimeout(state.searchTimer);
     state.searchTimer = setTimeout(() => {
       state.query = dom.search.value;
+      state.displayLimit = RENDER_BATCH;
       renderLedger();
       renderFeed();
     }, 120);
@@ -669,6 +692,7 @@
 
   dom.unreadToggle.addEventListener('click', () => {
     state.unreadOnly = !state.unreadOnly;
+    state.displayLimit = RENDER_BATCH;
     dom.unreadToggle.setAttribute('aria-pressed', String(state.unreadOnly));
     renderLedger();
     renderFeed();
@@ -703,6 +727,13 @@
   closeOnBackdrop(dom.settingsDialog);
 
   dom.feed.addEventListener('click', (event) => {
+    const loadMore = event.target.closest('.load-more');
+    if (loadMore) {
+      state.displayLimit += RENDER_BATCH;
+      renderFeed();
+      return;
+    }
+
     const dismiss = event.target.closest('.story-dismiss');
     if (dismiss) {
       const article = dismiss.closest('.story');
