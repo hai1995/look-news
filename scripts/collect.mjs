@@ -259,8 +259,8 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 15_000) {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(url, { redirect: 'follow', ...options, signal: controller.signal });
-      if (attempt === 0 && response.status >= 500) {
-        await sleep(1_800);
+      if (attempt === 0 && (response.status === 429 || response.status >= 500)) {
+        await sleep(response.status === 429 ? 2_500 : 1_800);
         continue;
       }
       return response;
@@ -392,7 +392,9 @@ function parseFeed(xml, feed) {
       .replace(/^我们会不定期挑选Matrix最优质的文章[^。]*。/, '')
       .trim();
     const summary = excerpt(summaryText);
-    const parsedDate = parseDate(textOf(raw.pubDate) || textOf(raw.published) || textOf(raw.updated) || textOf(raw['dc:date']));
+    const parsedDate = feed.useFetchTime
+      ? null
+      : parseDate(textOf(raw.pubDate) || textOf(raw.published) || textOf(raw.updated) || textOf(raw['dc:date']));
     const date = parsedDate || (feed.useFetchTime ? new Date(NOW.getTime()) : null);
 
     items.push({ title, url, summary, date, assumedDate: !parsedDate });
@@ -401,27 +403,88 @@ function parseFeed(xml, feed) {
   return items;
 }
 
-function parseJsonFeed(payload, feed) {
-  const list = payload?.result?.data;
-  if (!Array.isArray(list)) throw new Error('INVALID_FEED');
-
+function buildJsonEntries(list, feed, pick) {
   const items = [];
   for (const raw of list) {
     if (!raw || typeof raw !== 'object') continue;
 
-    const title = cleanTitle(raw.title || raw.stitle || '', feed.name);
-    const url = canonicalizeUrl(raw.url || raw.wapurl || '', feed.url);
+    const picked = pick(raw);
+    if (!picked) continue;
+    const title = cleanTitle(picked.title || '', feed.name);
+    const url = canonicalizeUrl(picked.url || '', feed.url);
     if (!title || !url || !hasChinese(title)) continue;
 
-    const summary = excerpt(cleanHtml(raw.intro || raw.summary || raw.wapsummary || ''));
-    const seconds = Number(raw.ctime || raw.mtime);
-    const parsedDate = Number.isFinite(seconds) && seconds > 0 ? parseDate(seconds * 1000) : null;
+    const parsedDate = feed.useFetchTime ? null : parseDate(picked.date);
     const date = parsedDate || (feed.useFetchTime ? new Date(NOW.getTime()) : null);
+    if (!date) continue;
 
-    items.push({ title, url, summary, date, assumedDate: !parsedDate });
+    items.push({
+      title,
+      url,
+      summary: excerpt(cleanHtml(picked.summary || '')),
+      date,
+      assumedDate: !parsedDate,
+    });
   }
-
   return items;
+}
+
+const JSON_PARSERS = {
+  sina(payload, feed) {
+    const list = payload?.result?.data;
+    if (!Array.isArray(list)) throw new Error('INVALID_FEED');
+    return buildJsonEntries(list, feed, (raw) => ({
+      title: raw.title || raw.stitle,
+      url: raw.url || raw.wapurl,
+      summary: raw.intro || raw.summary || raw.wapsummary,
+      date: Number(raw.ctime || raw.mtime) * 1000,
+    }));
+  },
+  baiduBoard(payload, feed) {
+    const list = payload?.data?.cards?.[0]?.content?.[0]?.content;
+    if (!Array.isArray(list)) throw new Error('INVALID_FEED');
+    return buildJsonEntries(list, feed, (raw) => ({
+      title: raw.title || raw.word,
+      url: raw.url,
+      summary: Array.isArray(raw.desc) ? raw.desc.join(' · ') : raw.desc,
+      date: null,
+    }));
+  },
+  bilibiliHot(payload, feed) {
+    const list = payload?.list;
+    if (!Array.isArray(list)) throw new Error('INVALID_FEED');
+    return buildJsonEntries(list, feed, (raw) => {
+      const keyword = raw.keyword || raw.show_name;
+      if (!keyword) return null;
+      return {
+        title: keyword,
+        url: `https://search.bilibili.com/all?keyword=${encodeURIComponent(keyword)}`,
+        summary: '',
+        date: null,
+      };
+    });
+  },
+  maoyanHot(payload, feed) {
+    const list = payload?.movieList;
+    if (!Array.isArray(list)) throw new Error('INVALID_FEED');
+    return buildJsonEntries(list, feed, (raw) => {
+      const details = [];
+      if (raw.star) details.push(`主演：${raw.star}`);
+      if (raw.rt) details.push(`${raw.rt} 上映`);
+      return {
+        title: raw.nm,
+        url: raw.id ? `https://www.maoyan.com/films/${raw.id}` : '',
+        summary: details.join(' · '),
+        date: null,
+      };
+    });
+  },
+};
+
+function parseJsonFeed(payload, feed) {
+  const parse = JSON_PARSERS[feed.parser || 'sina'];
+  if (!parse) throw new Error('INVALID_FEED');
+  return parse(payload, feed);
 }
 
 /* ------------------------------------------------------------------ */

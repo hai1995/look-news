@@ -113,7 +113,44 @@
       "name": "新浪新闻",
       "category": "社会",
       "type": "json",
+      "parser": "sina",
       "url": "https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2509&k=&num=30&page=1"
+    },
+    {
+      "id": "bilibili_hot",
+      "name": "哔哩哔哩热搜",
+      "category": "娱乐",
+      "type": "json",
+      "parser": "bilibiliHot",
+      "useFetchTime": true,
+      "url": "https://s.search.bilibili.com/main/hotword"
+    },
+    {
+      "id": "baidu_movie",
+      "name": "百度电影榜",
+      "category": "娱乐",
+      "type": "json",
+      "parser": "baiduBoard",
+      "useFetchTime": true,
+      "url": "https://top.baidu.com/api/board?platform=wise&tab=movie"
+    },
+    {
+      "id": "baidu_tv",
+      "name": "百度电视剧榜",
+      "category": "娱乐",
+      "type": "json",
+      "parser": "baiduBoard",
+      "useFetchTime": true,
+      "url": "https://top.baidu.com/api/board?platform=wise&tab=teleplay"
+    },
+    {
+      "id": "maoyan_hot",
+      "name": "猫眼热映",
+      "category": "娱乐",
+      "type": "json",
+      "parser": "maoyanHot",
+      "useFetchTime": true,
+      "url": "https://m.maoyan.com/ajax/movieOnInfoList?token="
     }
   ]
 }

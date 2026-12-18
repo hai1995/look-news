@@ -5,8 +5,8 @@
   const READ_KEY = 'chenhun.read.v1';
   const SETTINGS_KEY = 'chenhun.settings.v1';
   const MAX_READ_ENTRIES = 3000;
-  const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化', '热搜'];
-  const FORCE_TAB_SOURCES = new Set(['ithome', 'weibo_hot', 'baidu_hot']);
+  const CATEGORIES = ['全部', '科技', '商业', '社会', '健康', '文化', '热搜', '娱乐'];
+  const FORCE_TAB_SOURCES = new Set(['ithome', 'weibo_hot', 'baidu_hot', 'bilibili_hot', 'baidu_movie', 'baidu_tv', 'maoyan_hot']);
   const FORCE_TAB_HOSTS = ['ithome.com'];
   const CATEGORY_CLASS = {
     科技: 'tech',
@@ -15,6 +15,7 @@
     健康: 'health',
     文化: 'culture',
     热搜: 'hot',
+    娱乐: 'ent',
   };
 
   const dom = {
